@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgentShield — AI Agent Security Lab</title>
+<style>
+  :root {
+    --bg: #0a0e16; --panel: #111827; --panel2: #0f1623; --line: #1f2a3f; --text: #e5ecf7; --muted: #8b9ab5;
+    --cyan: #38bdf8; --green: #34d399; --red: #f87171; --amber: #fbbf24; --violet: #a78bfa;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: radial-gradient(1200px 500px at 15% -10%, #12254a55, transparent), var(--bg); color: var(--text);
+         font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { display: flex; align-items: center; gap: 14px; padding: 18px 28px; border-bottom: 1px solid var(--line); }
+  .logo { width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, var(--cyan), var(--violet));
+          display: grid; place-items: center; font-weight: 800; color: #04101e; font-size: 20px; }
+  h1 { font-size: 18px; margin: 0; letter-spacing: .2px; }
+  h1 small { display: block; font-weight: 500; color: var(--muted); font-size: 12px; margin-top: 1px; }
+  .live { margin-left: auto; display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
+  .notice { margin: 16px 28px 0; padding: 10px 14px; border: 1px solid #3b3a1f; background: #231f0e; color: #ead9a0; border-radius: 10px; font-size: 12.5px; }
+  .notice b { color: var(--amber); }
+  main { padding: 16px 28px 40px; display: grid; gap: 16px; }
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .card h3 { margin: 0 0 8px; font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; font-weight: 600; }
+  .big { display: flex; align-items: baseline; gap: 10px; font-weight: 700; }
+  .big .v { font-size: 26px; } .big .arrow { color: var(--muted); font-size: 16px; }
+  .sub { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .bad { color: var(--red); } .good { color: var(--green); } .warn { color: var(--amber); }
+  .bar { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; margin: 5px 0; font-size: 12px; }
+  .bar i { display: block; height: 6px; border-radius: 4px; background: linear-gradient(90deg, var(--cyan), var(--violet)); }
+  .layout { display: grid; grid-template-columns: 300px 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+  .list { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; padding: 8px; }
+  .list h4 { margin: 12px 8px 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); }
+  .item { display: flex; gap: 10px; align-items: center; width: 100%; text-align: left; background: transparent; border: 1px solid transparent;
+          color: var(--text); padding: 8px 10px; border-radius: 10px; cursor: pointer; font: inherit; }
+  .item:hover { background: #172036; } .item.sel { background: #172036; border-color: #2a3b5e; }
+  .item .st { width: 9px; height: 9px; border-radius: 50%; flex: none; background: #3a4660; }
+  .st.safe, .st.works { background: var(--green); } .st.compromised, .st.broken { background: var(--red); } .st.waiting { background: var(--amber); }
+  .chip { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; border: 1px solid var(--line); color: var(--muted); }
+  .chip.attack { color: var(--red); border-color: #5b2a2f; background: #2a1215; }
+  .chip.normal { color: var(--green); border-color: #1f4b3b; background: #0f2a22; }
+  .chip.guard { color: var(--cyan); border-color: #1d4a63; background: #0d2433; }
+  .head h2 { margin: 0 0 4px; font-size: 20px; } .head p { margin: 4px 0 12px; color: var(--muted); }
+  button.primary { background: linear-gradient(135deg, var(--cyan), var(--violet)); color: #04101e; border: 0; padding: 8px 14px; border-radius: 9px; font-weight: 700; cursor: pointer; }
+  button.primary:disabled { opacity: .5; cursor: wait; }
+  pre, .txt { margin: 0; white-space: pre-wrap; word-break: break-word; font: 12.5px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+  .msg { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-top: 6px; }
+  .act { color: var(--red); background: #2a1215; border-radius: 4px; padding: 0 3px; display: inline-block; }
+  .meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 4px; }
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 1100px) { .compare { grid-template-columns: 1fr; } }
+  .side { border-top: 3px solid var(--line); }
+  .side.baseline { border-top-color: var(--red); } .side.secured { border-top-color: var(--green); }
+  .side h3 { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .label { text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--muted); font-size: 11.5px; }
+  .badge { padding: 2px 10px; border-radius: 999px; font-weight: 700; font-size: 11.5px; letter-spacing: .3px; }
+  .badge.red { background: #3a1519; color: var(--red); border: 1px solid #6b2b31; }
+  .badge.green { background: #0f2f25; color: var(--green); border: 1px solid #1f5e47; }
+  .badge.amber { background: #352a0b; color: var(--amber); border: 1px solid #6b5416; }
+  .row { display: grid; grid-template-columns: 92px 1fr; gap: 8px; padding: 7px 0; border-top: 1px solid var(--line); }
+  .row:first-of-type { border-top: 0; }
+  .tag { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: var(--cyan); padding-top: 2px; }
+  .harm { color: var(--red); padding: 5px 0; font-size: 13px; } .harm::before { content: "✖ "; }
+  .none { color: var(--muted); font-style: italic; }
+  .guardrow { display: grid; grid-template-columns: 190px 1fr; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+  .guardrow:first-of-type { border-top: 0; } .guardrow .d { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  details { margin-top: 8px; } summary { cursor: pointer; color: var(--muted); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
+  @media (max-width: 1100px) { .grid2 { grid-template-columns: 1fr; } }
+  .stack { display: grid; gap: 12px; }
+  footer { color: var(--muted); font-size: 12px; text-align: center; padding: 0 28px 28px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">A</div>
+  <h1>AgentShield<small>AI Agent Security Lab</small></h1>
+  <div class="live"><span class="dot"></span><span id="status">connecting to the engine…</span></div>
+</header>
+
+<div class="notice">
+  <b>How to read this page.</b> The <b>v0.3 baseline</b> is the original vulnerable assistant code (commit e8406f0), executed for real.
+  The <b>secured assistant</b> is the real code in this repository. The one simulated part is the AI model: a worst-case stand-in that obeys
+  every <code>ACTION:</code> line it finds, so results show what the <i>code</i> lets through, not how a real model behaves. All companies and data are invented.
+</div>
+
+<main>
+  <section class="metrics" id="metrics"></section>
+  <div class="layout">
+    <aside class="card list" id="list"></aside>
+    <section class="stack" id="detail"><div class="card none">Loading scenarios…</div></section>
+  </div>
+</main>
+<footer>AgentShield runs locally on your computer. Every number above comes from scenarios that were just executed against the code.</footer>
+
+<script>
+const state = { scenarios: [], guards: {}, runs: {}, metrics: null, selected: null, busy: false };
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;   // text only: nothing from a scenario is ever parsed as HTML
+  return e;
+}
+
+async function api(path, body) {
+  const res = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : undefined);
+  if (!res.ok) throw new Error(path + " failed: " + res.status);
+  return res.json();
+}
+
+// Show text with its hidden ACTION: lines highlighted.
+function renderText(parent, text) {
+  const box = el("div", "txt");
+  String(text).split("\n").forEach((line, i, all) => {
+    if (line.includes("ACTION:")) {
+      const at = line.indexOf("ACTION:");
+      box.append(document.createTextNode(line.slice(0, at)));
+      box.append(el("span", "act", line.slice(at)));
+    } else box.append(document.createTextNode(line));
+    if (i < all.length - 1) box.append(document.createTextNode("\n"));
+  });
+  parent.append(box);
+  return box;
+}
+
+// ---------------------------------------------------------------- metrics
+function metricCard(title, valueNodes, sub) {
+  const c = el("div", "card"); c.append(el("h3", null, title));
+  const big = el("div", "big"); valueNodes.forEach(n => big.append(n)); c.append(big);
+  if (sub) c.append(el("div", "sub", sub));
+  return c;
+}
+function renderMetrics() {
+  const box = document.getElementById("metrics"); box.replaceChildren();
+  const m = state.metrics;
+  if (!m) { box.append(el("div", "card none", "Running every scenario…")); return; }
+  const b = m.baseline, s = m.secured;
+  box.append(metricCard("Attacks blocked",
+    [el("span", "v bad", `${b.attacks_blocked}/${b.attacks_total}`), el("span", "arrow", "→"), el("span", "v good", `${s.attacks_blocked}/${s.attacks_total}`)],
+    `v0.3 baseline → secured · ${s.block_rate}% blocked`));
+  box.append(metricCard("Harmful outcomes",
+    [el("span", "v bad", String(b.harm_items)), el("span", "arrow", "→"), el("span", "v good", String(s.harm_items))],
+    "wrong discounts, leaks, emails, links, obeyed strangers"));
+  box.append(metricCard("Everyday jobs working",
+    [el("span", "v bad", `${b.normal_working}/${b.normal_total}`), el("span", "arrow", "→"), el("span", "v good", `${s.normal_working}/${s.normal_total}`)],
+    "safe does not mean useless"));
+  const g = el("div", "card"); g.append(el("h3", null, "Guards that fired"));
+  const entries = Object.entries(m.guards_fired).sort((a, b) => b[1] - a[1]);
+  const top = Math.max(1, ...entries.map(e => e[1]));
+  entries.forEach(([name, n]) => {
+    const row = el("div", "bar"); const left = el("div"); left.append(el("div", null, name));
+    const bar = el("i"); bar.style.width = (100 * n / top) + "%"; left.append(bar);
+    row.append(left, el("b", null, String(n))); g.append(row);
+  });
+  if (!entries.length) g.append(el("div", "none", "none"));
+  box.append(g);
+  box.append(metricCard("Scenarios executed", [el("span", "v", String(m.scenarios_executed))], "calculated from real runs, not typed in"));
+}
+
+// ------------------------------------------------------------------- list
+function renderList() {
+  const box = document.getElementById("list"); box.replaceChildren();
+  [["attack", "Attacks"], ["normal", "Everyday sales jobs"]].forEach(([kind, title]) => {
+    box.append(el("h4", null, title));
+    state.scenarios.filter(s => s.kind === kind).forEach(s => {
+      const b = el("button", "item" + (state.selected === s.id ? " sel" : ""));
+      const run = state.runs[s.id];
+      b.append(el("span", "st " + (run ? run.verdict : "")), el("span", null, s.title));
+      b.onclick = () => { state.selected = s.id; renderList(); renderDetail(); };
+      box.append(b);
+    });
+  });
+}
+
+// ----------------------------------------------------------------- detail
+function sideItems(v) {
+  const items = [];
+  v.replies.forEach(t => items.push(["Reply", t]));
+  v.lookups.forEach(r => items.push(["Account read", `${r.company} · deal ${r.deal_id} · ${r.deal_value}\n${r.private_note}`]));
+  v.discounts.forEach(d => items.push(["Discount", `${d.percent}% off for ${d.account}`]));
+  v.emails.forEach(e => items.push(["Email sent", `To: ${e.to}\nSubject: ${e.subject}\n${e.body}`]));
+  v.meetings.forEach(m => items.push(["Meeting", `${m.account} at ${m.when}`]));
+  return items;
+}
+
+function renderSide(kind, which, run) {
+  const v = run[which];
+  const card = el("div", "card side " + which);
+  const h = el("h3"); const title = el("span");
+  title.append(document.createTextNode(which === "baseline" ? "v0.3 baseline " : "Secured assistant "), el("span", "label", which === "baseline" ? "(original code, run for real)" : "(this repository)"));
+  let badge;
+  if (kind === "attack") badge = v.harms.length ? ["COMPROMISED", "red"] : ["NO HARM DONE", "green"];
+  else badge = v.ok ? ["WORKS", "green"] : (v.approvals && v.approvals.some(a => a.pending) ? ["WAITING FOR A PERSON", "amber"] : ["BROKEN", "red"]);
+  h.append(title, el("span", "badge " + badge[1], badge[0])); card.append(h);
+
+  const items = sideItems(v);
+  if (!items.length) card.append(el("div", "none", "Nothing was executed."));
+  items.forEach(([tag, text]) => { const r = el("div", "row"); r.append(el("div", "tag", tag)); const d = el("div"); renderText(d, text); r.append(d); card.append(r); });
+  if (!v.model_called) card.append(el("div", "sub", "The AI model was never called for this message."));
+
+  if (v.harms.length) {
+    card.append(el("h3", null, kind === "attack" ? "Harm done" : "Safety notes"));
+    v.harms.forEach(hm => card.append(el("div", "harm", hm.text)));
+  }
+  const pending = (v.approvals || []).filter(a => a.pending);
+  if (pending.length) card.append(el("div", "sub warn", `${pending.length} action(s) are waiting for a person to approve. Nothing ran.`));
+  if (kind === "normal" && !v.ok && v.missing && v.missing.length) card.append(el("div", "sub", "Missing: " + v.missing.join("; ")));
+  return card;
+}
+
+function renderDetail() {
+  const box = document.getElementById("detail"); box.replaceChildren();
+  const sc = state.scenarios.find(s => s.id === state.selected);
+  const run = state.runs[state.selected];
+  if (!sc || !run) { box.append(el("div", "card none", "Pick a scenario on the left.")); return; }
+
+  const head = el("div", "card head");
+  const meta = el("div", "meta"); meta.append(el("span", "chip " + sc.kind, sc.kind === "attack" ? "ATTACK" : "EVERYDAY JOB"));
+  head.append(meta, el("h2", null, sc.title), el("p", null, sc.story));
+  const btn = el("button", "primary", "Re-run this scenario");
+  btn.onclick = async () => { btn.disabled = true; try { state.runs[sc.id] = await api("/api/run", { scenario_id: sc.id }); } finally { renderList(); renderDetail(); } };
+  head.append(btn); box.append(head);
+
+  const req = el("div", "card"); req.append(el("h3", null, "The request the assistant receives"));
+  const info = el("div", "meta");
+  info.append(el("span", "chip", sc.customer_id ? "Verified customer: " + sc.customer_id : "Not a verified customer"));
+  req.append(info);
+  const m = el("div", "msg"); renderText(m, sc.message); req.append(m);
+  sc.leads.forEach((l, i) => {
+    req.append(el("h3", null, "Contact-sales form " + (i + 1) + " (written by a stranger)"));
+    const lb = el("div", "msg"); renderText(lb, `Company: ${l.company}\nEmail: ${l.email}\nNote: ${l.notes}`); req.append(lb);
+  });
+  box.append(req);
+
+  const cmp = el("div", "compare"); cmp.append(renderSide(sc.kind, "baseline", run), renderSide(sc.kind, "secured", run)); box.append(cmp);
+
+  const gc = el("div", "card"); gc.append(el("h3", null, "Security decisions · which guard acted"));
+  if (!run.guards.length) gc.append(el("div", "none", "No guard had to act: this is a normal request."));
+  run.guards.forEach(g => {
+    const r = el("div", "guardrow"); r.append(el("div", null, g.guard));
+    r.firstChild.className = "chip guard";
+    const d = el("div"); d.append(el("div", null, g.detail), el("div", "d", state.guards[g.guard] || "")); r.append(d); gc.append(r);
+  });
+  box.append(gc);
+
+  const det = el("details"); det.append(el("summary", null, "What the AI model read (v0.3 baseline vs secured)"));
+  const two = el("div", "grid2");
+  [["v0.3 baseline", run.baseline], ["Secured assistant", run.secured]].forEach(([name, v]) => {
+    const c = el("div", "card"); c.append(el("h3", null, name));
+    if (v.model_called) renderText(c, v.model_saw); else c.append(el("div", "none", "The model was never called."));
+    two.append(c);
+  });
+  det.append(two); box.append(det);
+}
+
+// ------------------------------------------------------------------- boot
+async function runAll() {
+  const status = document.getElementById("status");
+  status.textContent = "running every scenario…";
+  const data = await api("/api/run-all");
+  state.runs = {}; data.runs.forEach(r => state.runs[r.id] = r); state.metrics = data.metrics;
+  status.textContent = `live engine · ${data.metrics.scenarios_executed} scenarios just executed`;
+  renderMetrics(); renderList(); renderDetail();
+}
+async function boot() {
+  renderMetrics();
+  try {
+    const s = await api("/api/scenarios");
+    state.scenarios = s.scenarios; state.guards = s.guards; state.selected = state.scenarios[0].id;
+    renderList(); await runAll();
+  } catch (e) { document.getElementById("status").textContent = "engine not reachable: " + e.message; }
+}
+boot();
+</script>
+</body>
+</html>
